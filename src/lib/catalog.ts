@@ -1,6 +1,6 @@
 import "server-only";
 
-import { asc, desc, eq, isNotNull } from "drizzle-orm";
+import { asc, desc, eq, ilike, isNotNull, or } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import {
@@ -302,6 +302,44 @@ export async function getCollectionSlugs(): Promise<string[]> {
     .orderBy(asc(collections.slug));
 
   return rows.map((row) => row.slug);
+}
+
+/** Longest search query we act on; longer input is truncated. */
+const SEARCH_QUERY_MAX_LENGTH = 100;
+
+/**
+ * Products whose name or description contains `query` (case-insensitive),
+ * name matches first, then newest. Returns [] for a blank query.
+ */
+export async function searchProducts(query: string, limit = 48): Promise<Product[]> {
+  // Normalize before the cache boundary: `use cache` keys on the arguments, so
+  // raw input would create an entry per spelling (and per oversized query).
+  const term = query.trim().slice(0, SEARCH_QUERY_MAX_LENGTH);
+  if (!term) return [];
+  return searchProductsCached(term, limit);
+}
+
+async function searchProductsCached(term: string, limit: number): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  // Escape LIKE wildcards so user input matches literally. Drizzle's `ilike`
+  // emits a bare `ilike $n` with no ESCAPE clause, so Postgres's default
+  // escape character (backslash) applies to the bound pattern.
+  const pattern = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
+  const nameMatches = ilike(products.name, pattern);
+
+  const rows = await db
+    .select(productColumns)
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .leftJoin(productStock, eq(productStock.productId, products.id))
+    .where(or(nameMatches, ilike(products.description, pattern)))
+    .orderBy(desc(nameMatches), desc(products.createdAt), asc(products.id))
+    .limit(limit);
+
+  return rows.map(toProduct);
 }
 
 const priceFormatters = new Map<CurrencyCode, Intl.NumberFormat>();

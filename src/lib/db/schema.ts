@@ -15,6 +15,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { CurrencyCode } from "../catalog";
+export * from "./auth-schema";
 
 export const productBadge = pgEnum("product_badge", ["new", "exclusive"]);
 

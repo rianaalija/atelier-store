@@ -18,6 +18,8 @@ if (
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   database: drizzleAdapter(db, { provider: "pg" }),
+  // No requireEmailVerification: there is no mail sender yet.
+  emailAndPassword: { enabled: true },
   // nextCookies must be the last plugin.
   plugins: [nextCookies()],
 });
