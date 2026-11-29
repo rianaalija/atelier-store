@@ -40,7 +40,7 @@ export function Hero() {
             collection has arrived.
           </p>
           <Link
-            href="/collections/autumn-winter-2026"
+            href="/collections/winter-coats"
             className="btn btn-inverse mt-8"
           >
             Discover the collection

@@ -3,7 +3,13 @@ import "server-only";
 import { asc, desc, eq, isNotNull } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
-import { categories, productStock, products } from "@/lib/db/schema";
+import {
+  categories,
+  collectionProducts,
+  collections,
+  productStock,
+  products,
+} from "@/lib/db/schema";
 
 /*
  * Catalogue read path for the storefront. Queries run over neon-http and are
@@ -40,34 +46,60 @@ export type Category = {
   image: ImageAsset;
 };
 
+export type CategoryDetail = {
+  id: string;
+  slug: string;
+  name: string;
+  /** Newest first. */
+  products: Product[];
+};
+
+export type ProductDetail = Product & { description: string | null };
+
+export type CollectionSummary = {
+  id: string;
+  slug: string;
+  name: string;
+  eyebrow: string;
+  image: ImageAsset;
+};
+
+export type CollectionDetail = CollectionSummary & {
+  description: string | null;
+  /** In curated `position` order, then by name. */
+  products: Product[];
+};
+
 const badgeLabels = { new: "New", exclusive: "Exclusive" } as const;
 
-/** Latest products, newest first. */
-export async function getNewArrivals(limit = 8): Promise<Product[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("catalog");
+const productColumns = {
+  id: products.id,
+  slug: products.slug,
+  name: products.name,
+  priceCents: products.priceCents,
+  currency: products.currency,
+  imageUrl: products.imageUrl,
+  imageAlt: products.imageAlt,
+  badge: products.badge,
+  category: categories.name,
+  quantity: productStock.quantity,
+};
 
-  const rows = await db
-    .select({
-      id: products.id,
-      slug: products.slug,
-      name: products.name,
-      priceCents: products.priceCents,
-      currency: products.currency,
-      imageUrl: products.imageUrl,
-      imageAlt: products.imageAlt,
-      badge: products.badge,
-      category: categories.name,
-      quantity: productStock.quantity,
-    })
-    .from(products)
-    .innerJoin(categories, eq(products.categoryId, categories.id))
-    .leftJoin(productStock, eq(productStock.productId, products.id))
-    .orderBy(desc(products.createdAt), asc(products.id))
-    .limit(limit);
+type ProductRow = {
+  id: string;
+  slug: string;
+  name: string;
+  priceCents: number;
+  currency: CurrencyCode;
+  imageUrl: string;
+  imageAlt: string;
+  badge: keyof typeof badgeLabels | null;
+  category: string;
+  quantity: number | null;
+};
 
-  return rows.map((row) => ({
+function toProduct(row: ProductRow): Product {
+  return {
     id: row.id,
     slug: row.slug,
     name: row.name,
@@ -77,7 +109,81 @@ export async function getNewArrivals(limit = 8): Promise<Product[]> {
     category: row.category,
     ...(row.badge ? { badge: badgeLabels[row.badge] } : {}),
     inStock: (row.quantity ?? 0) > 0,
-  }));
+  };
+}
+
+/** Latest products, newest first. */
+export async function getNewArrivals(limit = 8): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  const rows = await db
+    .select(productColumns)
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .leftJoin(productStock, eq(productStock.productId, products.id))
+    .orderBy(desc(products.createdAt), asc(products.id))
+    .limit(limit);
+
+  return rows.map(toProduct);
+}
+
+/** A category and its products (newest first) by URL slug, or null if no category has that slug. */
+export async function getCategoryBySlug(slug: string): Promise<CategoryDetail | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  // Both queries key on the slug, so they run in parallel.
+  const [[category], productRows] = await Promise.all([
+    db
+      .select({ id: categories.id, slug: categories.slug, name: categories.name })
+      .from(categories)
+      .where(eq(categories.slug, slug))
+      .limit(1),
+    db
+      .select(productColumns)
+      .from(products)
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .leftJoin(productStock, eq(productStock.productId, products.id))
+      .where(eq(categories.slug, slug))
+      .orderBy(desc(products.createdAt), asc(products.id)),
+  ]);
+
+  if (!category) return null;
+  return { ...category, products: productRows.map(toProduct) };
+}
+
+/** A single product by URL slug, or null if no product has that slug. */
+export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  const [row] = await db
+    .select({ ...productColumns, description: products.description })
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .leftJoin(productStock, eq(productStock.productId, products.id))
+    .where(eq(products.slug, slug))
+    .limit(1);
+
+  return row ? { ...toProduct(row), description: row.description } : null;
+}
+
+/** Every product slug, for `generateStaticParams`. */
+export async function getProductSlugs(): Promise<string[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  const rows = await db
+    .select({ slug: products.slug })
+    .from(products)
+    .orderBy(asc(products.slug));
+
+  return rows.map((row) => row.slug);
 }
 
 /** Categories that have a tile image, in display order. */
@@ -106,6 +212,96 @@ export async function getHomeCategories(limit = 4): Promise<Category[]> {
     // image_url is non-null by the WHERE clause above.
     image: { src: row.imageUrl!, alt: row.imageAlt ?? "" },
   }));
+}
+
+const collectionColumns = {
+  id: collections.id,
+  slug: collections.slug,
+  name: collections.name,
+  eyebrow: collections.eyebrow,
+  imageUrl: collections.imageUrl,
+  imageAlt: collections.imageAlt,
+};
+
+type CollectionRow = {
+  id: string;
+  slug: string;
+  name: string;
+  eyebrow: string;
+  imageUrl: string;
+  imageAlt: string;
+};
+
+function toCollectionSummary(row: CollectionRow): CollectionSummary {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    eyebrow: row.eyebrow,
+    image: { src: row.imageUrl, alt: row.imageAlt },
+  };
+}
+
+/** Featured collections, in display order. */
+export async function getFeaturedCollections(limit = 2): Promise<CollectionSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  const rows = await db
+    .select(collectionColumns)
+    .from(collections)
+    .where(eq(collections.featured, true))
+    .orderBy(asc(collections.sortOrder), asc(collections.id))
+    .limit(limit);
+
+  return rows.map(toCollectionSummary);
+}
+
+/** A collection and its products by URL slug, or null if no collection has that slug. */
+export async function getCollectionBySlug(slug: string): Promise<CollectionDetail | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  // Both queries key on the slug, so they run in parallel.
+  const [[collection], productRows] = await Promise.all([
+    db
+      .select({ ...collectionColumns, description: collections.description })
+      .from(collections)
+      .where(eq(collections.slug, slug))
+      .limit(1),
+    db
+      .select(productColumns)
+      .from(collectionProducts)
+      .innerJoin(collections, eq(collectionProducts.collectionId, collections.id))
+      .innerJoin(products, eq(collectionProducts.productId, products.id))
+      .innerJoin(categories, eq(products.categoryId, categories.id))
+      .leftJoin(productStock, eq(productStock.productId, products.id))
+      .where(eq(collections.slug, slug))
+      .orderBy(asc(collectionProducts.position), asc(products.name), asc(products.id)),
+  ]);
+
+  if (!collection) return null;
+  return {
+    ...toCollectionSummary(collection),
+    description: collection.description,
+    products: productRows.map(toProduct),
+  };
+}
+
+/** Every collection slug, for `generateStaticParams`. */
+export async function getCollectionSlugs(): Promise<string[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+
+  const rows = await db
+    .select({ slug: collections.slug })
+    .from(collections)
+    .orderBy(asc(collections.slug));
+
+  return rows.map((row) => row.slug);
 }
 
 const priceFormatters = new Map<CurrencyCode, Intl.NumberFormat>();

@@ -1,8 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { featuredCollections } from "@/lib/sample-data";
+import { getFeaturedCollections } from "@/lib/catalog";
 
-export function FeaturedCollections() {
+export async function FeaturedCollections() {
+  const featuredCollections = await getFeaturedCollections();
+  if (featuredCollections.length === 0) return null;
+
   return (
     <section aria-labelledby="collections-heading" className="section">
       <div className="shell">

@@ -8,6 +8,20 @@
       "when": 1795983660162,
       "tag": "0000_public_nick_fury",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795986725539,
+      "tag": "0001_lowly_apocalypse",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795987724631,
+      "tag": "0002_daily_nocturne",
+      "breakpoints": true
     }
   ]
 }

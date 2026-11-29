@@ -17,11 +17,24 @@ export type SeedCategory = {
 export type SeedProduct = {
   slug: string;
   name: string;
+  description: string;
   categorySlug: string;
   priceCents: number;
   badge: "new" | "exclusive" | null;
   image: ImageAsset;
   quantity: number;
+};
+
+export type SeedCollection = {
+  slug: string;
+  name: string;
+  eyebrow: string;
+  description: string;
+  image: ImageAsset;
+  sortOrder: number;
+  featured: boolean;
+  /** Product slugs in display order (array index becomes `position`). */
+  productSlugs: string[];
 };
 
 export const seedCategories: SeedCategory[] = [
@@ -69,6 +82,8 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "patent-leather-ankle-boot",
     name: "Patent Leather Ankle Boot",
+    description:
+      "Cut from high-shine patent leather in a soft nude, this ankle boot rests on a slender heel that carries you from day to evening. A close, sculpted fit and a hidden side zip keep the line clean and unbroken.",
     priceCents: 89000,
     categorySlug: "shoes",
     badge: "new",
@@ -81,6 +96,8 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "structured-top-handle-bag",
     name: "Structured Top-Handle Bag",
+    description:
+      "A study in architecture, this top-handle bag is shaped from deep teal calfskin and finished with a polished gold clasp. Its rigid frame holds its form, while the lined interior keeps the essentials in quiet order.",
     priceCents: 165000,
     categorySlug: "bags",
     badge: "exclusive",
@@ -93,6 +110,8 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "sculpted-gold-earrings",
     name: "Sculpted Gold Earrings",
+    description:
+      "Hand-finished hoops with a fluid, sculptural silhouette that catches the light from every angle. Lightweight enough for all-day wear, with a quiet weight that feels unmistakably precious.",
     priceCents: 42000,
     categorySlug: "jewellery",
     badge: null,
@@ -106,6 +125,8 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "selvedge-denim-jacket",
     name: "Selvedge Denim Jacket",
+    description:
+      "Woven on narrow shuttle looms, this indigo selvedge jacket is designed to soften and fade with every wear. A corduroy collar and tonal hardware add a refined counterpoint to its workwear roots.",
     priceCents: 58000,
     categorySlug: "men",
     badge: "new",
@@ -118,6 +139,8 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "fringed-cotton-poncho",
     name: "Fringed Cotton Poncho",
+    description:
+      "An airy open-knit poncho in undyed cotton, finished with a hand-knotted fringe that moves as you do. Drape it over tailoring or swimwear for an easy, sunlit layer.",
     priceCents: 49500,
     categorySlug: "women",
     badge: null,
@@ -130,6 +153,8 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "satin-bomber-jacket",
     name: "Satin Bomber Jacket",
+    description:
+      "The classic bomber reimagined in liquid rust satin, with ribbed trims that frame a relaxed, cocooning shape. A lightweight lining makes it as comfortable over a slip dress as over a knit.",
     priceCents: 72000,
     categorySlug: "women",
     badge: null,
@@ -142,6 +167,8 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "pleated-satin-trousers",
     name: "Pleated Satin Trousers",
+    description:
+      "High-waisted trousers in blush satin, set with sharp front pleats that fall into a fluid, wide leg. Turned-up cuffs lend a tailored finish to a piece made for slow evenings.",
     priceCents: 46000,
     categorySlug: "women",
     badge: "new",
@@ -154,6 +181,8 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "draped-silk-gown",
     name: "Draped Silk Gown",
+    description:
+      "Pure silk in a saturated red, draped by hand to fall from the shoulder into a sweeping train. An evening gown conceived for moments that deserve to be remembered.",
     priceCents: 285000,
     categorySlug: "women",
     badge: null,
@@ -162,5 +191,41 @@ export const seedProducts: SeedProduct[] = [
       "1612336307429-8a898d10e223",
       "Model in a red draped silk gown with a long train",
     ),
+  },
+];
+
+export const seedCollections: SeedCollection[] = [
+  {
+    slug: "the-tailoring-edit",
+    name: "The Tailoring Edit",
+    eyebrow: "Women",
+    description:
+      "Sharp lines softened by fluid fabrics. Pleats, polished leather and structured shapes for days that start at the office and end at dinner.",
+    sortOrder: 10,
+    featured: true,
+    image: unsplash(
+      "1571513722275-4b41940f54b8",
+      "Woman in an ivory double-breasted suit with a red flower pinned to the lapel",
+    ),
+    productSlugs: [
+      "pleated-satin-trousers",
+      "satin-bomber-jacket",
+      "structured-top-handle-bag",
+      "patent-leather-ankle-boot",
+    ],
+  },
+  {
+    slug: "winter-coats",
+    name: "Coats for the Cold Months",
+    eyebrow: "Outerwear",
+    description:
+      "Layers made to be lived in when the temperature drops. Jackets that sit easily over knits, finished with boots built for the season.",
+    sortOrder: 20,
+    featured: true,
+    image: unsplash(
+      "1485462537746-965f33f7f6a7",
+      "Woman in a long blush wool coat and silk scarf walking through a stone arcade",
+    ),
+    productSlugs: ["selvedge-denim-jacket", "satin-bomber-jacket", "patent-leather-ankle-boot"],
   },
 ];

@@ -3,11 +3,13 @@
 // then add `export * from "./auth-schema";` below and run `npm run db:generate`.
 import { relations, sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -41,6 +43,7 @@ export const products = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     slug: text("slug").notNull().unique(),
     name: text("name").notNull(),
+    description: text("description"),
     categoryId: uuid("category_id")
       .notNull()
       .references(() => categories.id, { onDelete: "restrict" }),
@@ -71,21 +74,69 @@ export const productStock = pgTable(
   (t) => [check("product_stock_quantity_nonnegative", sql`${t.quantity} >= 0`)],
 );
 
+export const collections = pgTable("collections", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  eyebrow: text("eyebrow").notNull(),
+  description: text("description"),
+  imageUrl: text("image_url").notNull(),
+  imageAlt: text("image_alt").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  // Featured collections get a tile on the home page.
+  featured: boolean("featured").notNull().default(false),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const collectionProducts = pgTable(
+  "collection_products",
+  {
+    collectionId: uuid("collection_id")
+      .notNull()
+      .references(() => collections.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.collectionId, t.productId] }),
+    index("collection_products_product_id_idx").on(t.productId),
+  ],
+);
+
 export const categoriesRelations = relations(categories, ({ many }) => ({
   products: many(products),
 }));
 
-export const productsRelations = relations(products, ({ one }) => ({
+export const productsRelations = relations(products, ({ one, many }) => ({
   category: one(categories, {
     fields: [products.categoryId],
     references: [categories.id],
   }),
   stock: one(productStock),
+  collections: many(collectionProducts),
 }));
 
 export const productStockRelations = relations(productStock, ({ one }) => ({
   product: one(products, {
     fields: [productStock.productId],
+    references: [products.id],
+  }),
+}));
+
+export const collectionsRelations = relations(collections, ({ many }) => ({
+  products: many(collectionProducts),
+}));
+
+export const collectionProductsRelations = relations(collectionProducts, ({ one }) => ({
+  collection: one(collections, {
+    fields: [collectionProducts.collectionId],
+    references: [collections.id],
+  }),
+  product: one(products, {
+    fields: [collectionProducts.productId],
     references: [products.id],
   }),
 }));
