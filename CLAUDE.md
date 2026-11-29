@@ -23,14 +23,14 @@ npm run db:generate    # drizzle-kit: generate SQL migrations into ./drizzle
 npm run db:migrate     # apply migrations
 npm run db:push        # push schema directly (prototyping)
 npm run db:studio      # Drizzle Studio
-npm run db:seed        # idempotent catalogue seed (tsx src/lib/db/seed.ts)
+npm run db:seed        # idempotent catalogue seed; OVERWRITES prices/stock, so use on dev DBs only
 ```
 
 There is no test runner configured.
 
 ## Environment
 
-Copy `.env.example` to `.env.local`: `DATABASE_URL` (Neon), `BETTER_AUTH_SECRET` (`npx auth secret`), `BETTER_AUTH_URL`. `drizzle.config.ts` loads env through `@next/env`, and the Better Auth CLI also reads `.env.local`, so one file serves Next, drizzle-kit and the auth CLI.
+Copy `.env.example` to `.env.local`: `DATABASE_URL` (Neon), `BETTER_AUTH_SECRET` (`npx auth secret`), `BETTER_AUTH_URL`. `drizzle.config.ts` and `src/lib/db/seed.ts` load env through `@next/env` in development mode (`.env.development*`, `.env.local`, `.env`). They switch to production files only when `NODE_ENV=production`, so set that explicitly in CI/deploy migrate jobs. The Better Auth CLI also reads `.env.local`, so one file serves Next, drizzle-kit and the auth CLI. `src/lib/auth.ts` throws at runtime in production (not during `next build`) if `BETTER_AUTH_URL` is missing.
 
 `src/lib/db/index.ts` throws at import time if `DATABASE_URL` is missing. Anything importing `@/lib/db` or `@/lib/auth`, including the auth route during `next build`, fails without it. Because the home page's catalogue queries are prerendered (`'use cache'`), `next build` also needs the DB to be reachable, migrated and seeded. CI and deploys need all of this at build time. Only the root `.env*` files are read; a `.env` inside `src/` is ignored.
 
@@ -51,7 +51,9 @@ Copy `.env.example` to `.env.local`: `DATABASE_URL` (Neon), `BETTER_AUTH_SECRET`
   - Prices are integer cents.
   - Slugs are unique and used in URLs and for seed upserts.
   - A product without a stock row counts as sold out.
-  - `src/lib/catalog.ts` (`server-only`) holds the view types (`Product`, `Category`), `formatPrice` and the read queries (`getNewArrivals`, `getHomeCategories`). The queries use `'use cache'` + `cacheLife('minutes')` + `cacheTag('catalog')`, so call `updateTag('catalog')` after future writes. Callers are async server components.
+  - `src/lib/catalog.ts` (`server-only`) holds the view types (`Product`, `Category`), `formatPrice` and the read queries (`getNewArrivals`, `getHomeCategories`). The queries use `'use cache'` + `cacheLife('minutes')` + `cacheTag('catalog')`. Callers are async server components.
+  - **Invalidating after writes:** use `updateTag('catalog')` in Server Actions only, because it throws in Route Handlers. Use `revalidateTag('catalog', ...)` in Route Handlers and webhooks. The seed runs outside Next and can't invalidate the cache, so the data refreshes on the `minutes` profile.
+  - **Freshness:** the `minutes` profile can serve stock that is up to ~5 min old. Never use these cached queries for cart or checkout stock checks.
   - Never value-import `catalog.ts` from the seed (`src/lib/db/seed*.ts`): `server-only` only resolves inside Next's bundler, not under `tsx`. Type imports are fine.
   - `src/lib/sample-data.ts` still holds the hero, campaign and featured-collection editorial content.
   - Product images must match `images.remotePatterns` in `next.config.ts` (Unsplash, one fixed query string).

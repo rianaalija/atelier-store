@@ -23,7 +23,7 @@ export function FeaturedCollections() {
                 src={collection.image.src}
                 alt={collection.image.alt}
                 fill
-                sizes="(min-width: 48rem) 50vw, 100vw"
+                sizes="(min-width: 105rem) 836px, (min-width: 48rem) 50vw, 100vw"
                 className="-z-10 object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
               />
               {/* Scrim: strong enough to keep 11px white type at AA over

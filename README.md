@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Atelier
 
-## Getting Started
+Storefront for "Atelier", a fashion eCommerce site. Built with Next.js 16 (App Router), TypeScript, Tailwind 4, Drizzle ORM on Neon Postgres, and Better Auth.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install dependencies:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```bash
+   npm install
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+2. Copy `.env.example` to `.env.local` and fill in:
+   - `DATABASE_URL`: Neon Postgres connection string
+   - `BETTER_AUTH_SECRET`: generate one with `npx auth secret`
+   - `BETTER_AUTH_URL`: the app's base URL
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Create the schema and load the sample catalogue:
 
-## Learn More
+   ```bash
+   npm run db:migrate
+   npm run db:seed
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. Start the dev server:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm run dev
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+| Script                  | What it does                                                   |
+| ----------------------- | -------------------------------------------------------------- |
+| `npm run dev`           | Dev server (Turbopack)                                         |
+| `npm run build`         | Production build                                               |
+| `npm run start`         | Serve the production build                                     |
+| `npm run lint`          | ESLint                                                         |
+| `npm run db:generate`   | Generate SQL migrations into `./drizzle` (drizzle-kit)         |
+| `npm run db:migrate`    | Apply migrations                                               |
+| `npm run db:push`       | Push the schema directly (prototyping)                         |
+| `npm run db:studio`     | Open Drizzle Studio                                            |
+| `npm run db:seed`       | Seed the catalogue (idempotent)                                |
+| `npm run auth:generate` | Regenerate the Better Auth tables in `src/lib/db/auth-schema.ts` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Type-check with `npx tsc --noEmit` (run `dev` or `build` once first so `.next/types` exists).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Important
+
+- **`npm run build` needs the database.** The home page's catalogue queries are prerendered, so the build needs a reachable, migrated and seeded database, plus the variables above. This applies to CI and deploys too.
+- **`npm run db:seed` overwrites catalogue prices and stock.** Only run it against development databases.

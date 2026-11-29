@@ -14,7 +14,7 @@ const colors = [
 
 const tiles = Array.from({ length: 8 }, (_, i) => i + 1);
 
-export default function Home() {
+export default function DesignSystemPage() {
   return (
     <div>
       <section className="shell section-lg">
@@ -139,7 +139,7 @@ export default function Home() {
             <li key={n}>
               <div className="media-frame" aria-hidden="true" />
               <p className="mt-3">Product name {n}</p>
-              <p className="text-caption text-muted">$0.00</p>
+              <p className="text-caption text-muted">€890</p>
             </li>
           ))}
         </ul>

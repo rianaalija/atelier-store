@@ -110,15 +110,19 @@ export async function getHomeCategories(limit = 4): Promise<Category[]> {
 
 const priceFormatters = new Map<CurrencyCode, Intl.NumberFormat>();
 
-/** Formats a price in minor units, e.g. 89000 EUR → "€890". */
+/**
+ * Formats a price in minor units: whole amounts drop the decimals
+ * (89000 EUR → "€890"), others always show two (8950 EUR → "€89.50").
+ */
 export function formatPrice(priceCents: number, currency: CurrencyCode): string {
   let formatter = priceFormatters.get(currency);
   if (!formatter) {
     formatter = new Intl.NumberFormat("en-IE", {
       style: "currency",
       currency,
-      minimumFractionDigits: 0,
+      minimumFractionDigits: 2,
       maximumFractionDigits: 2,
+      trailingZeroDisplay: "stripIfInteger",
     });
     priceFormatters.set(currency, formatter);
   }

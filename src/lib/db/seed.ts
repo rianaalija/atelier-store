@@ -8,7 +8,7 @@ import { loadEnvConfig } from "@next/env";
 
 // Must run before ./index is imported: it throws without DATABASE_URL, and
 // static imports are hoisted, so ./index and ./schema are loaded dynamically.
-loadEnvConfig(process.cwd());
+loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production");
 
 async function main() {
   const { db } = await import("./index");

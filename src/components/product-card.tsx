@@ -3,7 +3,8 @@ import Link from "next/link";
 import { formatPrice, type Product } from "@/lib/catalog";
 
 // Matches the product-grid columns: 4 from lg, 3 from md, 2 below.
-const GRID_SIZES = "(min-width: 64rem) 25vw, (min-width: 48rem) 33vw, 50vw";
+const GRID_SIZES =
+  "(min-width: 105rem) 394px, (min-width: 64rem) 25vw, (min-width: 48rem) 33vw, 50vw";
 
 export function ProductCard({ product }: { product: Product }) {
   // Sold out outranks merchandising badges. The label sits inside the link,

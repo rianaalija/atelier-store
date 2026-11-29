@@ -11,7 +11,7 @@ export function Campaign() {
             src={campaignImage.src}
             alt={campaignImage.alt}
             fill
-            sizes="(min-width: 64rem) 50vw, 100vw"
+            sizes="(min-width: 105rem) 840px, (min-width: 64rem) 50vw, 100vw"
             className="object-cover object-top"
           />
         </div>

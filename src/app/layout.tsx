@@ -9,8 +9,7 @@ import "./globals.css";
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
+  weight: ["400"],
 });
 
 // UI/body grotesque: neutral, slightly wide, holds up uppercase + tracking.

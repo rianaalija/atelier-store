@@ -19,7 +19,7 @@ export async function CategoryRow() {
                   src={category.image.src}
                   alt={category.image.alt}
                   fill
-                  sizes="(min-width: 48rem) 25vw, 50vw"
+                  sizes="(min-width: 105rem) 394px, (min-width: 48rem) 25vw, 50vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 />
               </div>
