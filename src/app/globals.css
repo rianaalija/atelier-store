@@ -1,0 +1,496 @@
+@import "tailwindcss";
+
+/*
+ * Atelier design system
+ * ---------------------
+ * Luxury-fashion editorial language: near-monochrome palette, imagery does the
+ * talking, a refined high-contrast serif for display, a quiet grotesque sans
+ * for everything functional (UI, body, buttons, labels — small and often
+ * uppercase with wide tracking), square corners, hairline borders, generous
+ * vertical whitespace, edge-to-edge product grids.
+ *
+ * Light-only by design: product photography and the colour story are art-
+ * directed against a light canvas, so the starter's prefers-color-scheme dark
+ * override was removed deliberately. `color-scheme: light` keeps native
+ * controls (scrollbars, inputs) consistent with that.
+ *
+ * Breakpoints: Tailwind defaults (sm 40rem, md 48rem, lg 64rem, xl 80rem,
+ * 2xl 96rem) — they already match a 2 → 3 → 4 column product grid.
+ */
+
+/* Font families: next/font exposes --font-cormorant / --font-hanken on <html>.
+   `inline` so the utilities resolve the runtime variable, not a copy. */
+@theme inline {
+  --font-serif: var(--font-cormorant), "Times New Roman", serif;
+  --font-sans: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
+  --spacing-gutter: var(--gutter);
+}
+
+@theme {
+  /* ---- Colour (semantic). Text tokens are AA on --color-background. ---- */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-background: #ffffff;
+  --color-foreground: #111111; /* 18.9:1 on white */
+  --color-surface: #f5f4f2; /* warm off-white panels, image placeholders */
+  --color-surface-strong: #e9e7e3;
+  --color-muted: #6b6b6b; /* secondary text, 5.3:1 on white, 4.9:1 on surface */
+  --color-border: #e2e0dc; /* hairline dividers (decorative, non-text) */
+  --color-border-strong: #111111; /* outlines on buttons/inputs */
+  --color-accent: #5c1a1f; /* deep oxblood, used sparingly; 11.9:1 on white */
+  --color-accent-foreground: #ffffff;
+  --color-danger: #a3191d; /* errors, 7.2:1 on white */
+  --color-success: #2f5d3a; /* confirmations, 7.4:1 on white */
+  --color-focus: #111111;
+
+  /* ---- Type scale. Serif sizes for display/headings (>= 24px),
+     sans sizes for UI/body. Each carries its own leading/tracking. ---- */
+  --text-label: 0.6875rem; /* 11px, uppercase eyebrows, meta */
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.14em;
+  --text-caption: 0.75rem; /* 12px, prices, small print */
+  --text-caption--line-height: 1.5;
+  --text-caption--letter-spacing: 0.02em;
+  --text-body: 0.875rem; /* 14px, default body/UI */
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: 0.01em;
+  --text-lead: 1rem; /* 16px, intro paragraphs */
+  --text-lead--line-height: 1.65;
+  --text-heading-sm: 1.5rem; /* 24px */
+  --text-heading-sm--line-height: 1.25;
+  --text-heading-md: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); /* 28 → 36 */
+  --text-heading-md--line-height: 1.15;
+  --text-heading-lg: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem); /* 36 → 56 */
+  --text-heading-lg--line-height: 1.08;
+  --text-heading-lg--letter-spacing: -0.01em;
+  --text-display: clamp(2.75rem, 1.5rem + 5vw, 6rem); /* 44 → 96 */
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.015em;
+
+  --tracking-label: 0.14em;
+  --tracking-wide-ui: 0.08em;
+
+  /* ---- Spacing rhythm (base 4px scale untouched; named section steps). ---- */
+  --spacing-section-sm: clamp(2.5rem, 2rem + 2vw, 4rem); /* 40 → 64 */
+  --spacing-section: clamp(4rem, 3rem + 4vw, 7.5rem); /* 64 → 120 */
+  --spacing-section-lg: clamp(5rem, 3rem + 8vw, 10rem); /* 80 → 160 */
+
+  /* ---- Containers (max-w-*). ---- */
+  --container-page: 105rem; /* 1680px, wide editorial canvas */
+  --container-content: 75rem; /* 1200px, text-heavy pages, PDP info */
+  --container-prose: 38rem; /* ~65ch reading measure */
+
+  /* ---- Borders & radius: square, hairline. ---- */
+  --radius-*: initial;
+  --radius-none: 0;
+  --radius-full: 9999px; /* only for dots/swatches */
+
+  /* ---- Motion: short, eased, never bouncy. ---- */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  color-scheme: light;
+  /* Page gutter: 16px mobile, 24px tablet, 40px desktop. */
+  --gutter: 1rem;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --gutter: 2.5rem;
+  }
+}
+
+/* ===================== Base element defaults ===================== */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-heading-lg);
+    line-height: var(--text-heading-lg--line-height);
+    letter-spacing: var(--text-heading-lg--letter-spacing);
+  }
+
+  h2 {
+    font-size: var(--text-heading-md);
+    line-height: var(--text-heading-md--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-heading-sm);
+    line-height: var(--text-heading-sm--line-height);
+  }
+
+  /* h4+ is functional (filters, accordion titles): small uppercase sans. */
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    font-weight: 500;
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  hr {
+    border-color: var(--color-border);
+  }
+
+  ::selection {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  /* One focus treatment everywhere: 2px solid ring, offset off the element. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ===================== Layout primitives ===================== */
+
+/* Full-width shell with responsive gutters, capped at the page canvas. */
+@utility shell {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Narrower shell for text-led pages. */
+@utility shell-content {
+  width: 100%;
+  max-width: calc(var(--container-content) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Vertical section rhythm. */
+@utility section {
+  padding-block: var(--spacing-section);
+}
+
+@utility section-sm {
+  padding-block: var(--spacing-section-sm);
+}
+
+@utility section-lg {
+  padding-block: var(--spacing-section-lg);
+}
+
+/* Product grid: 2 cols mobile, 3 from md, 4 from lg. Tight column gap so
+   imagery reads as one continuous wall; larger row gap leaves room for the
+   name/price block under each tile. */
+@utility product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.25rem;
+  row-gap: 2rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 2.5rem;
+  }
+
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0.5rem;
+    row-gap: 3rem;
+  }
+}
+
+/* Product media frame: fixed portrait ratio on a neutral surface so tiles
+   stay aligned while images load. */
+@utility media-frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background-color: var(--color-surface);
+}
+
+/* ===================== Typography primitives ===================== */
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+@utility heading-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+}
+
+/* Heading classes so visual level is independent of the semantic tag. */
+@utility heading-1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--text-heading-lg);
+  line-height: var(--text-heading-lg--line-height);
+  letter-spacing: var(--text-heading-lg--letter-spacing);
+}
+
+@utility heading-2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--text-heading-md);
+  line-height: var(--text-heading-md--line-height);
+}
+
+@utility heading-3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--text-heading-sm);
+  line-height: var(--text-heading-sm--line-height);
+}
+
+/* ===================== Borders ===================== */
+
+@utility divider {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  width: 100%;
+}
+
+@utility divider-strong {
+  border: 0;
+  border-top: 1px solid var(--color-border-strong);
+  width: 100%;
+}
+
+@utility hairline {
+  border: 1px solid var(--color-border);
+}
+
+/* ===================== Links ===================== */
+
+/* Inline text link: underline is always present (not colour-only), thins
+   out on hover. */
+@utility link {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition-property: text-decoration-color;
+  transition-duration: var(--default-transition-duration);
+  transition-timing-function: var(--default-transition-timing-function);
+  text-decoration-color: currentColor;
+
+  &:hover {
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+}
+
+/* Navigation / utility link: uppercase, tracked, underline appears on hover
+   and for the current page. */
+@utility link-nav {
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+  text-decoration-color: transparent;
+  transition-property: text-decoration-color;
+  transition-duration: var(--default-transition-duration);
+  transition-timing-function: var(--default-transition-timing-function);
+
+  &:hover,
+  &[aria-current="page"] {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Muted meta link (footer, small print). */
+@utility link-muted {
+  color: var(--color-muted);
+  text-decoration-line: none;
+  transition-property: color;
+  transition-duration: var(--default-transition-duration);
+  transition-timing-function: var(--default-transition-timing-function);
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+}
+
+/* ===================== Buttons =====================
+   Square, full-height, uppercase tracked sans. Compose: `btn btn-primary`,
+   optionally `btn-sm` / `btn-lg` / `btn-block`. Works on <button> and <a>;
+   disabled via `disabled` or `aria-disabled="true"`. */
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem; /* 48px touch target */
+  padding-inline: 2rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition-property: color, background-color, border-color;
+  transition-duration: var(--default-transition-duration);
+  transition-timing-function: var(--default-transition-timing-function);
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+@utility btn-sm {
+  min-height: 2.5rem; /* 40px */
+  padding-inline: 1.25rem;
+}
+
+@utility btn-lg {
+  min-height: 3.5rem; /* 56px */
+  padding-inline: 2.75rem;
+}
+
+@utility btn-block {
+  width: 100%;
+}
+
+/* Solid black: the one primary action per view (Add to bag, Checkout). */
+@utility btn-primary {
+  background-color: var(--color-foreground);
+  border-color: var(--color-foreground);
+  color: var(--color-background);
+
+  &:hover {
+    background-color: #333333;
+    border-color: #333333;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    background-color: var(--color-surface-strong);
+    border-color: var(--color-surface-strong);
+    color: var(--color-muted);
+  }
+}
+
+/* Outlined: secondary actions (Find in store, Save). Inverts on hover. */
+@utility btn-secondary {
+  background-color: transparent;
+  border-color: var(--color-border-strong);
+  color: var(--color-foreground);
+
+  &:hover {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    border-color: var(--color-border);
+    color: var(--color-muted);
+  }
+}
+
+/* Text-only: tertiary actions. Underline reveals the target. */
+@utility btn-ghost {
+  background-color: transparent;
+  color: var(--color-foreground);
+  padding-inline: 0.75rem;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+  text-decoration-color: transparent;
+  transition-property: text-decoration-color;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    color: var(--color-muted);
+  }
+}
+
+/* White on imagery (hero overlays). */
+@utility btn-inverse {
+  background-color: var(--color-background);
+  border-color: var(--color-background);
+  color: var(--color-foreground);
+
+  &:hover {
+    background-color: transparent;
+    color: var(--color-background);
+  }
+
+  &:focus-visible {
+    outline-color: var(--color-background);
+  }
+}
